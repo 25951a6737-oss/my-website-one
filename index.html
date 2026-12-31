@@ -2,6 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
 <title>Family Connect</title>
 <style>
 :root{--bg:#0f0f1a;--card:#1a1a2b;--line:#2e2e48;--text:#f1f1f8;--dim:#9d9db8;--g:linear-gradient(135deg,#7c5cff,#ff5c9d 60%,#ffab5c)}
@@ -137,7 +138,7 @@ function authView(register){
    if(db.users.some(u=>u.id===id))return toast('That username is taken.');
    const salt=uid(),pass=await hash(f.pw,salt);
    db=load();db.users.push({id,name:f.name,phone:f.phone,dob:f.dob,status:'Hello!',role:'member',approved:false,canPost:true,salt,pass,photo:null});
-   db.notes.unshift({id:uid(),text:`${f.name} is waiting for approval`,from:id,to:db.users.find(u=>u.role==='admin').id,ts:Date.now(),seen:[]});
+   db.notes.unshift({id:uid(),text:`${f.name} is waiting for approval`,from:id,to:db.users.find(u=>u.role==='admin')?.id||null,ts:Date.now(),seen:[]});
    localStorage.setItem(KEY,JSON.stringify(db));chan.postMessage({t:'sync'});authView(false);return toast('Request sent. The admin needs to approve it.');
   }
   const u=db.users.find(u=>u.id===id);
@@ -248,9 +249,9 @@ async function ytSearch(e){e.preventDefault();const q=e.target.q.value;
  if(!db.ytKey){const k=prompt('For results inside this site, paste a YouTube Data API key. Leave empty to search on youtube.com.');
   if(k){db=load();db.ytKey=k.trim();localStorage.setItem(KEY,JSON.stringify(db))}else return window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank','noopener')}
  try{const r=await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&safeSearch=strict&videoEmbeddable=true&maxResults=6&q=${encodeURIComponent(q)}&key=${encodeURIComponent(db.ytKey)}`);if(!r.ok)throw 0;const j=await r.json();
-  $('#results').innerHTML=j.items.map(i=>`<div class="item"><button onclick="playResult('${i.id.videoId}')">▶ ${i.snippet.title}</button></div>`).join('')}
+  $('#results').innerHTML=j.items.filter(i=>/^[\w-]{11}$/.test(i.id?.videoId||'')).map(i=>`<div class="item"><button onclick="playResult('${i.id.videoId}')">▶ ${esc(i.snippet.title)}</button></div>`).join('')}
  catch{db=load();db.ytKey='';localStorage.setItem(KEY,JSON.stringify(db));toast('Search failed. Check the API key and try again.')}}
-function playResult(id){$('.frame')?.setAttribute('src','https://www.youtube-nocookie.com/embed/'+id)}
+function playResult(id){const f=$('.frame');if(f)f.setAttribute('src','https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id));else{playing=id;render()}}
 function addInsta(e){e.preventDefault();const m=e.target.url.value.match(/instagram\.com\/(?:[\w.]+\/)?(p|reel|tv)\/([\w-]+)/);if(!m)return toast('Paste a link to a public post or reel.');mutate(d=>d.insta.unshift(m[1]+'/'+m[2]))}
 async function saveProfile(e){e.preventDefault();const f=new FormData(e.target),p=f.get('photo');const photo=p.size&&checkFile(p)?(await putFile(p)).id:null;
  mutate(d=>{const u=d.users.find(x=>x.id===me);u.name=f.get('name');u.phone=f.get('phone');u.status=f.get('status');if(photo)u.photo=photo});toast('Profile saved.')}
