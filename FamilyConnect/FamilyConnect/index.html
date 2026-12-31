@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Connect</title>
+<style>
+:root{--bg:#0f0f1a;--card:#1a1a2b;--line:#2e2e48;--text:#f1f1f8;--dim:#9d9db8;--g:linear-gradient(135deg,#7c5cff,#ff5c9d 60%,#ffab5c)}
+[data-theme=light]{--bg:#f5f4fb;--card:#fff;--line:#e4e2f0;--text:#1c1b2e;--dim:#6b6985}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.5 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0}
+button,.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;cursor:pointer;transition:.2s;text-decoration:none;color:var(--text);display:inline-block}
+button:hover,.btn:hover{transform:translateY(-2px)}
+.primary{background:var(--g);border:0;color:#fff;font-weight:600}
+.app{display:flex;min-height:100vh}
+nav{width:230px;padding:18px;border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;overflow:auto}
+nav button{text-align:left;border-color:transparent;background:none}
+nav button.on{background:var(--g);color:#fff}
+.logo{font-size:21px;font-weight:800;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:14px}
+main{flex:1;padding:24px;min-width:0;animation:in .35s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h1{font-size:26px;margin-bottom:16px}h3{margin-bottom:10px;font-size:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
+.grid>.card{margin:0}
+.hero{background:var(--g);color:#fff;border:0;padding:28px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.av{width:44px;height:44px;border-radius:50%;background:var(--g);display:inline-grid;place-items:center;color:#fff;font-weight:700;flex:none;object-fit:cover;position:relative}
+.dot{width:10px;height:10px;border-radius:50%;background:#777;display:inline-block}.dot.on{background:#2fd27a}
+.dim{color:var(--dim);font-size:13px}
+.item{padding:8px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.badge{background:#ff4d6d;color:#fff;border-radius:20px;padding:0 7px;font-size:12px;margin-left:6px}
+.chat{display:grid;grid-template-columns:230px 1fr;gap:16px;height:calc(100vh - 110px)}
+.convs{overflow:auto}.convs button{width:100%;text-align:left;margin-bottom:6px}
+.convs button.on{background:var(--g);color:#fff}
+.pane{display:flex;flex-direction:column;min-height:0;margin:0}
+.msgs{flex:1;overflow:auto;padding:4px}
+.msg{max-width:75%;width:fit-content;background:var(--bg);border-radius:16px;padding:8px 12px;margin-bottom:10px;overflow-wrap:anywhere}
+.msg.me{margin-left:auto;background:#5a45c9;color:#fff}.msg.me .dim{color:#ddd}
+.msg img,.msg video{max-width:100%;max-height:240px;border-radius:10px;display:block}
+.msg button{font-size:12px;padding:0 6px;background:none;border:0}
+.quote{border-left:3px solid #ff5c9d;padding-left:8px;font-size:13px;opacity:.8}
+.reels{height:calc(100vh - 190px);min-height:420px;overflow-y:auto;scroll-snap-type:y mandatory;max-width:420px;margin:auto;border-radius:20px}
+.reel{height:100%;scroll-snap-align:start;background:#000;color:#fff;position:relative;display:flex;flex-direction:column}
+.reel video{flex:1;min-height:0;width:100%;object-fit:contain}
+.reel .info{padding:10px;max-height:40%;overflow:auto}
+.reel button{color:#fff;background:#ffffff22;border:0}.reel input{background:#222;color:#fff}
+.photos{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.photos img,.photos video{width:100%;height:170px;object-fit:cover;border-radius:12px}
+.frame{width:100%;aspect-ratio:16/9;border:0;border-radius:14px}
+#call{position:fixed;inset:0;background:#08080f;color:#fff;z-index:20;display:none;flex-direction:column;padding:14px;gap:12px}
+#videos{flex:1;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));min-height:0}
+#videos div{position:relative;min-height:0}#videos video{width:100%;height:100%;object-fit:contain;background:#000;border-radius:14px}
+#videos span{position:absolute;left:10px;bottom:10px;background:#0009;padding:2px 10px;border-radius:8px}
+#call button{background:#ffffff1f;border:0;color:#fff}#call .end{background:#e5484d}
+#ring,#toast{position:fixed;z-index:30;right:16px;bottom:80px;max-width:320px}
+#ring{display:none;box-shadow:0 10px 40px #0008}
+#toast div{background:var(--card);border:1px solid #7c5cff;border-radius:12px;padding:10px 14px;margin-top:8px;animation:in .3s}
+.auth{max-width:420px;margin:6vh auto;padding:16px}.auth input,.auth select{margin-bottom:10px}
+form.row input,form.row select{flex:1;width:auto}
+@media(max-width:760px){
+.app{display:block}
+nav{position:fixed;bottom:0;top:auto;left:0;right:0;width:auto;height:auto;flex-direction:row;background:var(--card);border-top:1px solid var(--line);z-index:10;padding:8px;overflow-x:auto}
+nav button{white-space:nowrap}.logo{display:none}
+main{padding:14px 14px 90px}
+.chat{grid-template-columns:1fr;height:auto}.convs{display:flex;gap:6px;overflow-x:auto}.convs button{width:auto;white-space:nowrap}.pane{height:65vh}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="call">
+  <b id="callTitle">Family call</b><div id="videos"></div>
+  <div class="row" style="justify-content:center">
+    <button onclick="toggle('audio',this)">🎙️ Mic on</button>
+    <button onclick="toggle('video',this)">📷 Camera on</button>
+    <button onclick="shareScreen()">🖥️ Share screen</button>
+    <button class="end" onclick="hangUp()">End call</button>
+  </div>
+</div>
+<div id="ring" class="card"></div><div id="toast"></div>
+<script>
+const KEY='fc-db', $=s=>document.querySelector(s), uid=()=>Math.random().toString(36).slice(2,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=()=>JSON.parse(localStorage.getItem(KEY));
+const chan=new BroadcastChannel('family-connect');
+let db, me, view='home', conv='family', reply=null, draft='', album='All', playing=null, sig='';
+
+/* ---------- storage ---------- */
+function mutate(fn){db=load();fn(db);localStorage.setItem(KEY,JSON.stringify(db));chan.postMessage({t:'sync'});render();}
+const idb=new Promise((ok,no)=>{const r=indexedDB.open('fc-media',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function putFile(file){const id=uid(),d=await idb;await new Promise((ok,no)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(file,id);t.oncomplete=ok;t.onerror=()=>no(t.error)});return{id,type:file.type,name:file.name}}
+const urls={};
+async function getURL(id){if(urls[id])return urls[id];const d=await idb;return new Promise(ok=>{const r=d.transaction('f').objectStore('f').get(id);r.onsuccess=()=>ok(r.result?urls[id]=URL.createObjectURL(r.result):'')})}
+function hydrate(){document.querySelectorAll('[data-media]').forEach(async e=>{const u=await getURL(e.dataset.media);if(u)e[e.tagName==='A'?'href':'src']=u})}
+async function hash(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:100000},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+
+async function seed(){
+ if(load())return;
+ const soon=n=>{const d=new Date(Date.now()+n*864e5);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+ const users=[];
+ for(const [id,name,role,status,days,ok] of [['ramesh','Ramesh','admin','At work',40,true],['sunita','Sunita','member','Cooking something nice',6,true],['arjun','Arjun','member','Exam week',18,true],['meera','Meera','member','Call me',75,true],['kiran','Kiran','member','New here',90,false]])
+  users.push({id,name,role,status,phone:'',dob:'2000'+soon(days).slice(4),approved:ok,canPost:true,salt:id,pass:await hash('family123',id),photo:null});
+ localStorage.setItem(KEY,JSON.stringify({users,invite:'HOME-2027',msgs:[{id:uid(),conv:'family',from:'sunita',text:"Happy New Year's Eve, everyone! 🎉",ts:Date.now(),reactions:{},readBy:[]}],
+  reels:[],gallery:[],events:[{id:uid(),title:"New Year's family dinner",date:soon(0)},{id:uid(),title:'Sankranti get-together',date:'2027-01-15'}],
+  playlist:[{id:'aqz-KE-bpKQ',title:'Big Buck Bunny (family cartoon)'}],insta:[],ytKey:'',log:[],notes:[],missed:[]}));
+}
+const user=id=>db.users.find(u=>u.id===id)||{name:'Former member'};
+const online=id=>Date.now()-(+localStorage.getItem('fc-on-'+id)||0)<8000;
+const av=u=>u.photo?`<img class="av" data-media="${u.photo}" alt="">`:`<span class="av">${esc(u.name[0])}</span>`;
+const log=(d,t)=>{d.log.unshift({t:`${user(me).name} ${t}`,ts:Date.now()});d.log.length=Math.min(d.log.length,100)};
+const note=(d,text,to)=>{d.notes.unshift({id:uid(),text,from:me,to:to||null,ts:Date.now(),seen:[me]});d.notes.length=Math.min(d.notes.length,60)};
+const myNotes=()=>db.notes.filter(n=>n.from!==me&&(!n.to||n.to===me));
+const when=ts=>new Date(ts).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').append(d);setTimeout(()=>d.remove(),4000)}
+function daysTo(date,yearly){const t=new Date();t.setHours(0,0,0,0);const[y,m,d]=date.split('-').map(Number);let x=new Date(yearly?t.getFullYear():y,m-1,d);if(yearly&&x<t)x.setFullYear(x.getFullYear()+1);return Math.round((x-t)/864e5)}
+const inDays=n=>n===0?'Today':n===1?'Tomorrow':`In ${n} days`;
+function upcoming(){return [...db.users.filter(u=>u.approved&&u.dob).map(u=>({title:`🎂 ${u.name}'s birthday`,n:daysTo(u.dob,true)})),...db.events.map(e=>({title:'📅 '+e.title,n:daysTo(e.date)}))].filter(e=>e.n>=0).sort((a,b)=>a.n-b.n).slice(0,6)}
+const canPost=()=>{if(user(me).canPost)return true;toast('The admin has turned off posting for your account.');return false};
+function checkFile(f){if(f.size>40e6){toast('Please choose a file under 40 MB.');return false}return true}
+
+/* ---------- auth ---------- */
+function authView(register){
+ $('#root').innerHTML=`<div class="auth"><div class="logo" style="font-size:34px">Family Connect</div><p class="dim" style="margin-bottom:14px">A private space for your family.</p>
+ <form class="card" id="af">${register?`<input name="name" placeholder="Your name" required><input name="phone" placeholder="Phone number"><label class="dim">Date of birth<input type="date" name="dob" required></label><input name="invite" placeholder="Invite code from admin" required>`:''}
+ <input name="login" placeholder="Username" autocomplete="username" required><input name="pw" type="password" placeholder="Password" minlength="8" required>
+ <button class="primary" style="width:100%">${register?'Request to join':'Sign in'}</button></form>
+ <button onclick="authView(${!register})">${register?'Back to sign in':'New member? Register'}</button>
+ <p class="dim" style="margin-top:14px">Demo accounts: ramesh (admin), sunita, arjun, meera. Password: family123</p></div>`;
+ $('#af').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const id=f.login.trim().toLowerCase();db=load();
+  if(register){
+   if(f.invite!==db.invite)return toast('That invite code is not valid.');
+   if(db.users.some(u=>u.id===id))return toast('That username is taken.');
+   const salt=uid(),pass=await hash(f.pw,salt);
+   db=load();db.users.push({id,name:f.name,phone:f.phone,dob:f.dob,status:'Hello!',role:'member',approved:false,canPost:true,salt,pass,photo:null});
+   db.notes.unshift({id:uid(),text:`${f.name} is waiting for approval`,from:id,to:db.users.find(u=>u.role==='admin').id,ts:Date.now(),seen:[]});
+   localStorage.setItem(KEY,JSON.stringify(db));chan.postMessage({t:'sync'});authView(false);return toast('Request sent. The admin needs to approve it.');
+  }
+  const u=db.users.find(u=>u.id===id);
+  if(!u||await hash(f.pw,u.salt)!==u.pass)return toast('Wrong username or password.');
+  if(!u.approved)return toast('Your account is waiting for admin approval.');
+  me=id;sessionStorage.setItem('fc-me',id);beat();mutate(d=>log(d,'signed in'));
+ };
+}
+function logout(){hangUp();localStorage.removeItem('fc-on-'+me);sessionStorage.removeItem('fc-me');me=null;chan.postMessage({t:'sync'});authView(false)}
+function beat(){if(me)localStorage.setItem('fc-on-'+me,Date.now())}
+
+/* ---------- views ---------- */
+const VIEWS={
+home(){const others=db.users.filter(u=>u.approved),mine=db.msgs.filter(m=>visible(m.conv)).slice(-4).reverse();
+ return `<div class="card hero"><h1>Hello, ${esc(user(me).name)} 👋</h1><p>${others.filter(u=>online(u.id)).length} of ${others.length} family members online.</p>
+ <div class="row" style="margin-top:12px"><button onclick="go('chat')">Open chat</button><button onclick="startCall(others())">Call everyone</button></div></div>
+ <div class="grid"><div class="card"><h3>Family</h3>${others.map(u=>`<div class="item row">${av(u)}<div style="flex:1"><b>${esc(u.name)}</b> <i class="dot ${online(u.id)?'on':''}"></i><div class="dim">${esc(u.status)}${u.phone?' · '+esc(u.phone):''}</div></div>${u.id!==me?`<button onclick="startCall(['${u.id}'])" aria-label="Video call">📹</button><button onclick="conv=dm('${u.id}');go('chat')" aria-label="Message">💬</button>`:''}</div>`).join('')}</div>
+ <div class="card"><h3>Recent messages</h3>${mine.map(m=>`<div class="item"><b>${esc(user(m.from).name)}</b>: ${esc(m.text||'sent an attachment')}<div class="dim">${when(m.ts)}</div></div>`).join('')||'<p class="dim">No messages yet.</p>'}</div>
+ <div class="card"><h3>Coming up</h3>${upcoming().map(e=>`<div class="item row between"><span>${esc(e.title)}</span><span class="dim">${inDays(e.n)}</span></div>`).join('')}
+ <form class="row" onsubmit="addEvent(event)" style="margin-top:10px"><input name="title" placeholder="New event" required><input name="date" type="date" required><button>Add</button></form></div>
+ <div class="card"><h3>Family activity</h3>${db.log.filter(l=>!l.t.endsWith('signed in')).slice(0,6).map(l=>`<div class="item">${esc(l.t)}<div class="dim">${when(l.ts)}</div></div>`).join('')||'<p class="dim">Share a photo or reel to get started.</p>'}</div></div>`},
+chat(){const list=[['family','👨‍👩‍👧 Family group'],...db.users.filter(u=>u.approved&&u.id!==me).map(u=>[dm(u.id),u.name])];
+ const msgs=db.msgs.filter(m=>m.conv===conv);
+ return `<div class="chat"><div class="convs">${list.map(([id,n])=>{const c=db.msgs.filter(m=>m.conv===id&&m.from!==me&&!m.readBy.includes(me)).length;return `<button class="${id===conv?'on':''}" onclick="conv='${id}';reply=null;draft='';render()">${esc(n)}${c?`<span class="badge">${c}</span>`:''}</button>`}).join('')}</div>
+ <div class="card pane"><div class="msgs" id="msgs">${msgs.map(m=>{const q=m.replyTo&&db.msgs.find(x=>x.id===m.replyTo),f=m.media;
+  const media=!f?'':f.type.startsWith('image')?`<img data-media="${f.id}" alt="">`:f.type.startsWith('video')?`<video controls data-media="${f.id}"></video>`:f.type.startsWith('audio')?`<audio controls data-media="${f.id}"></audio>`:`<a class="btn" data-media="${f.id}" download="${esc(f.name)}">📄 ${esc(f.name)}</a>`;
+  return `<div class="msg ${m.from===me?'me':''}"><div class="dim">${esc(user(m.from).name)} · ${when(m.ts)}</div>${q?`<div class="quote">${esc(q.text||'Attachment')}</div>`:''}${media}<div>${esc(m.text)}</div>
+  <div>${Object.values(m.reactions).join('')} ${['❤️','😂','👍'].map(e=>`<button onclick="react('${m.id}','${e}')">${e}</button>`).join('')}<button onclick="reply='${m.id}';render()">↩ Reply</button>${m.from===me?`<span class="dim">${m.readBy.length?'✓✓ Read':'✓ Sent'}</span>`:''}</div></div>`}).join('')||'<p class="dim">Say hello!</p>'}</div>
+ <div class="dim" id="typing">&nbsp;</div>${reply?`<div class="quote">Replying · <button onclick="reply=null;render()">cancel</button></div>`:''}
+ <div class="row">${['😀','😍','🙏','🎉','🎂'].map(e=>`<button onclick="addEmoji('${e}')">${e}</button>`).join('')}${['🤗','🥳','💐'].map(e=>`<button title="Send sticker" onclick="send('${e}${e}${e}')">${e}+</button>`).join('')}</div>
+ <form class="row" onsubmit="event.preventDefault();send(draft)" style="margin-top:8px"><label class="btn">📎<input type="file" hidden onchange="attach(this.files[0])"></label><button type="button" id="rec" onclick="record()">${recorder?'⏹ Stop':'🎤'}</button><input id="text" placeholder="Message" autocomplete="off" value="${esc(draft)}" oninput="typing(this.value)"><button class="primary">Send</button></form></div></div>`},
+reels(){return `<h1>Family Reels</h1><form class="row card" onsubmit="addReel(event)"><input name="file" type="file" accept="video/*" required><input name="caption" placeholder="Caption" required><button class="primary">Upload reel</button></form>
+ <div class="reels">${db.reels.map(r=>`<div class="reel"><video data-media="${r.media.id}" loop playsinline controls></video><div class="info"><b>${esc(user(r.from).name)}</b> · ${esc(r.caption)}
+ <div class="row"><button onclick="like('${r.id}')">${r.likes.includes(me)?'❤️':'🤍'} ${r.likes.length}</button><button onclick="shareReel('${r.id}')">↗ Share to chat</button></div>
+ ${r.comments.map(c=>`<div><b>${esc(user(c.from).name)}</b> ${esc(c.text)}</div>`).join('')}<form class="row" onsubmit="comment(event,'${r.id}')"><input name="c" placeholder="Add a comment" required><button>Post</button></form></div></div>`).join('')||'<div class="reel"><div class="info">No reels yet. Upload a short video to start.</div></div>'}</div>`},
+gallery(){const albums=['All','Events','Birthdays','Weddings','Festivals',...new Set(db.gallery.map(g=>g.album))].filter((a,i,x)=>x.indexOf(a)===i);
+ return `<h1>Family Gallery</h1><form class="row card" onsubmit="addPhotos(event)"><input name="files" type="file" accept="image/*,video/*" multiple required><input name="album" list="al" placeholder="Album (choose or type new)" required><datalist id="al">${albums.slice(1).map(a=>`<option value="${esc(a)}">`).join('')}</datalist><button class="primary">Upload</button></form>
+ <div class="row" style="margin-bottom:14px">${albums.map((a,i)=>`<button class="${a===album?'primary':''}" data-a="${esc(a)}" onclick="album=this.dataset.a;render()">${esc(a)}</button>`).join('')}</div>
+ <div class="photos">${db.gallery.filter(g=>album==='All'||g.album===album).map(g=>`<div class="card" style="margin:0">${g.media.type.startsWith('video')?`<video controls data-media="${g.media.id}"></video>`:`<img data-media="${g.media.id}" alt="">`}<div class="dim">${esc(g.album)} · ${esc(user(g.from).name)}</div><div class="row"><a class="btn" data-media="${g.media.id}" download="${esc(g.media.name)}">⬇ Save</a><button onclick="sharePhoto('${g.id}')">↗ To chat</button></div></div>`).join('')||'<p class="dim">No photos in this album yet.</p>'}</div>`},
+youtube(){const cur=playing||db.playlist[0]?.id;
+ return `<h1>YouTube</h1><div class="grid"><div class="card">${cur?`<iframe class="frame" src="https://www.youtube-nocookie.com/embed/${cur}" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="YouTube player"></iframe>`:'<p class="dim">Add a video to the playlist.</p>'}
+ <form class="row" onsubmit="ytSearch(event)" style="margin-top:12px"><input name="q" placeholder="Search YouTube" required><button class="primary">Search</button></form><div id="results"></div></div>
+ <div class="card"><h3>Family playlist</h3>${db.playlist.map(v=>`<div class="item row between"><button onclick="playing='${v.id}';render()">▶ ${esc(v.title)}</button><button onclick="mutate(d=>d.playlist=d.playlist.filter(x=>x.id!=='${v.id}'))">✕</button></div>`).join('')}
+ <form onsubmit="addVideo(event)" style="margin-top:10px"><input name="url" placeholder="Paste a YouTube link" required><input name="title" placeholder="Title" required style="margin:8px 0"><button>Add to playlist</button></form></div></div>`},
+instagram(){return `<h1>Instagram</h1><div class="card"><p>Sign in happens only on Instagram. This site never asks for your Instagram password.</p><a class="btn primary" href="https://www.instagram.com/" target="_blank" rel="noopener" style="margin-top:10px;color:#fff">Open Instagram</a></div>
+ <form class="row card" onsubmit="addInsta(event)"><input name="url" placeholder="Paste a public post or reel link" required><button class="primary">Embed</button></form>
+ <div class="grid">${db.insta.map(p=>`<div class="card"><iframe src="https://www.instagram.com/${p}/embed" style="width:100%;height:480px;border:0;border-radius:12px;background:#fff" title="Instagram post"></iframe></div>`).join('')}</div>`},
+alerts(){return `<h1>Notifications</h1><div class="card"><button onclick="Notification.requestPermission().then(p=>toast('Browser alerts: '+p))">Turn on browser alerts</button></div>
+ <div class="card"><h3>Reminders</h3>${upcoming().filter(e=>e.n<=7).map(e=>`<div class="item">${esc(e.title)} · ${inDays(e.n)}</div>`).join('')||'<p class="dim">Nothing this week.</p>'}</div>
+ <div class="card"><h3>Missed calls</h3>${db.missed.filter(c=>c.to===me).map(c=>`<div class="item row between"><span>${esc(user(c.from).name)} · ${when(c.ts)}</span><button onclick="startCall(['${c.from}'])">Call back</button></div>`).join('')||'<p class="dim">None.</p>'}</div>
+ <div class="card"><h3>Activity for you</h3>${myNotes().map(n=>`<div class="item">${esc(n.text)}<div class="dim">${when(n.ts)}</div></div>`).join('')||'<p class="dim">All caught up.</p>'}</div>`},
+profile(){const u=user(me);return `<h1>My profile</h1><form class="card" onsubmit="saveProfile(event)" style="max-width:460px">${av(u)}<p class="dim">Photo</p><input type="file" name="photo" accept="image/*"><p class="dim">Name</p><input name="name" value="${esc(u.name)}" required><p class="dim">Phone</p><input name="phone" value="${esc(u.phone)}"><p class="dim">Status</p><input name="status" value="${esc(u.status)}"><button class="primary" style="margin-top:12px">Save</button></form>`},
+admin(){if(user(me).role!=='admin')return '<p>Admins only.</p>';
+ const content=[...db.reels.map(r=>['reels',r.id,'Reel: '+r.caption,r.from]),...db.gallery.map(g=>['gallery',g.id,'Gallery: '+g.media.name,g.from]),...db.msgs.filter(m=>m.conv==='family').map(m=>['msgs',m.id,'Group message: '+(m.text||m.media?.name),m.from])];
+ return `<h1>Admin panel</h1><div class="card"><h3>Invite a family member</h3><p>Share this code: <b>${esc(db.invite)}</b></p><button onclick="mutate(d=>{d.invite='HOME-'+uid().toUpperCase();log(d,'made a new invite code')})">New code</button></div>
+ <div class="card"><h3>Members</h3>${db.users.map(u=>`<div class="item row between"><span>${esc(u.name)} <span class="dim">${u.role}${u.approved?'':' · waiting'}</span></span>${u.id===me?'':`<span class="row">${u.approved?`<button onclick="perm('${u.id}')">${u.canPost?'Block posting':'Allow posting'}</button>`:`<button class="primary" onclick="approve('${u.id}')">Approve</button>`}<button onclick="removeUser('${u.id}')">Remove</button></span>`}</div>`).join('')}</div>
+ <div class="card"><h3>Shared content</h3>${content.map(([k,id,label])=>`<div class="item row between"><span>${esc(label)}</span><button onclick="removeItem('${k}','${id}')">Delete</button></div>`).join('')||'<p class="dim">Nothing shared yet.</p>'}</div>
+ <div class="card"><h3>Activity log</h3>${db.log.slice(0,25).map(l=>`<div class="item">${esc(l.t)} <span class="dim">${when(l.ts)}</span></div>`).join('')}</div>`}
+};
+const NAV=[['home','🏠 Home'],['chat','💬 Chat'],['reels','🎬 Reels'],['gallery','🖼️ Gallery'],['youtube','▶️ YouTube'],['instagram','📸 Instagram'],['alerts','🔔 Alerts'],['profile','👤 Profile'],['admin','🛡️ Admin']];
+const dm=id=>'dm:'+[me,id].sort().join(':');
+const visible=c=>c==='family'||c.split(':').includes(me);
+const others=()=>db.users.filter(u=>u.approved&&u.id!==me&&online(u.id)).map(u=>u.id);
+function signature(){const k={chat:['msgs','users'],reels:['reels'],gallery:['gallery'],youtube:['playlist'],instagram:['insta'],profile:[]}[view];
+ const on=db.users.map(u=>online(u.id));return JSON.stringify(k?[k.map(x=>db[x]),view==='chat'?on:0]:[db,on])}
+function go(v){view=v;render()}
+function render(){
+ if(!me)return;db=load();const u=user(me);if(!u.approved)return logout();
+ const unread=myNotes().filter(n=>!n.seen.includes(me)).length;
+ const box=$('#msgs'),focus=document.activeElement?.id==='text';
+ $('#root').innerHTML=`<div class="app"><nav><div class="logo">Family Connect</div>${NAV.filter(n=>n[0]!=='admin'||u.role==='admin').map(([v,l])=>`<button class="${v===view?'on':''}" onclick="go('${v}')">${l}${v==='alerts'&&unread?`<span class="badge">${unread}</span>`:''}</button>`).join('')}<button onclick="theme()">🌓 Theme</button><button onclick="logout()">Sign out</button></nav><main style="${box?'animation:none':''}">${VIEWS[view]()}</main></div>`;
+ hydrate();sig=signature();
+ if(view==='chat'){$('#msgs').scrollTop=1e9;if(focus)$('#text').focus();markRead()}
+ if(view==='reels')watchReels();
+ if(view==='alerts'&&unread){db.notes.forEach(n=>{if(!n.seen.includes(me))n.seen.push(me)});localStorage.setItem(KEY,JSON.stringify(db))}
+}
+function theme(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('fc-theme',t)}
+
+/* ---------- actions ---------- */
+function markRead(){if(document.hidden||!db.msgs.some(m=>m.conv===conv&&m.from!==me&&!m.readBy.includes(me)))return;mutate(d=>d.msgs.forEach(m=>{if(m.conv===conv&&m.from!==me&&!m.readBy.includes(me))m.readBy.push(me)}))}
+function send(text,media){if(!text.trim()&&!media)return;if(!canPost())return;const r=reply,c=conv;draft='';reply=null;
+ mutate(d=>{d.msgs.push({id:uid(),conv:c,from:me,text:text.trim(),media,replyTo:r,ts:Date.now(),reactions:{},readBy:[]});note(d,`New message from ${user(me).name}`,c==='family'?null:c.split(':').slice(1).find(x=>x!==me))})}
+async function attach(f){if(f&&checkFile(f)&&canPost())send('',await putFile(f))}
+function addEmoji(e){draft+=e;const t=$('#text');t.value=draft;t.focus()}
+function typing(v){draft=v;chan.postMessage({t:'typing',conv,from:me})}
+function react(id,e){mutate(d=>{const m=d.msgs.find(x=>x.id===id);if(m.reactions[me]===e)delete m.reactions[me];else m.reactions[me]=e})}
+let recorder=null;
+async function record(){
+ if(recorder)return recorder.stop();
+ if(!confirm('Allow Family Connect to use your microphone for a voice message?'))return;
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[],target=conv;recorder=new MediaRecorder(s);
+  recorder.ondataavailable=e=>parts.push(e.data);
+  recorder.onstop=async()=>{s.getTracks().forEach(t=>t.stop());const type=recorder.mimeType;recorder=null;const m=await putFile(new File(parts,'voice message',{type}));conv=target;send('',m);render()};
+  recorder.start();$('#rec').textContent='⏹ Stop'}catch{toast('Microphone is unavailable or permission was denied.')}
+}
+function addEvent(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));mutate(d=>{d.events.push({id:uid(),...f});note(d,`New family event: ${f.title}`);log(d,'added an event')})}
+async function addReel(e){e.preventDefault();const f=new FormData(e.target),file=f.get('file');if(!checkFile(file)||!canPost())return;const media=await putFile(file);
+ mutate(d=>{d.reels.unshift({id:uid(),from:me,caption:f.get('caption'),media,likes:[],comments:[]});note(d,`${user(me).name} posted a new reel`);log(d,'posted a reel')})}
+function like(id){mutate(d=>{const r=d.reels.find(x=>x.id===id);r.likes=r.likes.includes(me)?r.likes.filter(x=>x!==me):[...r.likes,me]})}
+function comment(e,id){e.preventDefault();const text=e.target.c.value;if(canPost())mutate(d=>d.reels.find(x=>x.id===id).comments.push({from:me,text}))}
+function shareReel(id){const r=db.reels.find(x=>x.id===id);conv='family';view='chat';send('Shared a reel: '+r.caption,r.media)}
+async function addPhotos(e){e.preventDefault();const f=new FormData(e.target),name=f.get('album').trim();if(!canPost())return;const list=[];for(const x of f.getAll('files'))if(checkFile(x))list.push(await putFile(x));
+ mutate(d=>{list.forEach(media=>d.gallery.unshift({id:uid(),from:me,album:name,media}));note(d,`${user(me).name} added to the ${name} album`);log(d,`uploaded ${list.length} file(s)`)})}
+function sharePhoto(id){const g=db.gallery.find(x=>x.id===id);conv='family';view='chat';send('From the '+g.album+' album',g.media)}
+const ytId=s=>(s.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/)||[])[1];
+function addVideo(e){e.preventDefault();const id=ytId(e.target.url.value),title=e.target.title.value;if(!id)return toast('That does not look like a YouTube link.');playing=id;mutate(d=>{if(!d.playlist.some(v=>v.id===id))d.playlist.push({id,title})})}
+async function ytSearch(e){e.preventDefault();const q=e.target.q.value;
+ if(!db.ytKey){const k=prompt('For results inside this site, paste a YouTube Data API key. Leave empty to search on youtube.com.');
+  if(k){db=load();db.ytKey=k.trim();localStorage.setItem(KEY,JSON.stringify(db))}else return window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank','noopener')}
+ try{const r=await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&safeSearch=strict&videoEmbeddable=true&maxResults=6&q=${encodeURIComponent(q)}&key=${encodeURIComponent(db.ytKey)}`);if(!r.ok)throw 0;const j=await r.json();
+  $('#results').innerHTML=j.items.map(i=>`<div class="item"><button onclick="playResult('${i.id.videoId}')">▶ ${i.snippet.title}</button></div>`).join('')}
+ catch{db=load();db.ytKey='';localStorage.setItem(KEY,JSON.stringify(db));toast('Search failed. Check the API key and try again.')}}
+function playResult(id){$('.frame')?.setAttribute('src','https://www.youtube-nocookie.com/embed/'+id)}
+function addInsta(e){e.preventDefault();const m=e.target.url.value.match(/instagram\.com\/(?:[\w.]+\/)?(p|reel|tv)\/([\w-]+)/);if(!m)return toast('Paste a link to a public post or reel.');mutate(d=>d.insta.unshift(m[1]+'/'+m[2]))}
+async function saveProfile(e){e.preventDefault();const f=new FormData(e.target),p=f.get('photo');const photo=p.size&&checkFile(p)?(await putFile(p)).id:null;
+ mutate(d=>{const u=d.users.find(x=>x.id===me);u.name=f.get('name');u.phone=f.get('phone');u.status=f.get('status');if(photo)u.photo=photo});toast('Profile saved.')}
+const adminDo=fn=>{if(load().users.find(u=>u.id===me)?.role==='admin')mutate(fn)};
+function approve(id){adminDo(d=>{const u=d.users.find(x=>x.id===id);u.approved=true;log(d,'approved '+u.name)})}
+function perm(id){adminDo(d=>{const u=d.users.find(x=>x.id===id);u.canPost=!u.canPost;log(d,'changed permissions for '+u.name)})}
+function removeUser(id){if(confirm('Remove this member?'))adminDo(d=>{log(d,'removed '+user(id).name);d.users=d.users.filter(x=>x.id!==id)})}
+function removeItem(k,id){if(confirm('Delete this item?'))adminDo(d=>{d[k]=d[k].filter(x=>x.id!==id);log(d,'removed content')})}
+let observer;
+function watchReels(){observer?.disconnect();observer=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.intersectionRatio>.6)v.play().catch(()=>{});else v.pause()}),{threshold:[0,.6]});document.querySelectorAll('.reel video').forEach(v=>observer.observe(v))}
+
+/* ---------- WebRTC calls (signalling between tabs) ---------- */
+let call=null, incoming=null;
+const signal=m=>chan.postMessage({...m,from:me,callId:m.callId||call?.id});
+async function getMedia(){
+ if(!confirm('Allow Family Connect to use your camera and microphone for this call?'))return null;
+ try{return await navigator.mediaDevices.getUserMedia({video:true,audio:true})}catch{toast('Camera or microphone unavailable. Check permissions, or close other apps using the camera.');return null}
+}
+function tile(id,stream,label){let t=document.getElementById('v-'+id);if(!t){t=document.createElement('div');t.id='v-'+id;t.innerHTML=`<video autoplay playsinline ${id===me?'muted':''}></video><span>${esc(label)}</span>`;$('#videos').append(t)}t.firstChild.srcObject=stream}
+async function openCall(id,to){const stream=await getMedia();if(!stream)return false;call={id,to,stream,peers:{},answered:false,screen:null};$('#call').style.display='flex';tile(me,stream,'You');return true}
+async function startCall(to){
+ if(call)return;if(!to.length)return toast('Nobody else is online. Open a second tab and sign in as another member.');
+ if(to.some(id=>!online(id))){mutate(d=>to.forEach(x=>d.missed.unshift({from:me,to:x,ts:Date.now()})));return toast('They are offline. A missed call was recorded.')}
+ if(!await openCall(uid(),to))return;$('#callTitle').textContent='Calling…';signal({t:'ring',to});
+ const id=call.id;setTimeout(()=>{if(call?.id===id&&!call.answered){toast('No answer.');hangUp()}},30000);
+}
+async function accept(){const r=incoming;clearRing();if(!r||call)return;if(!await openCall(r.callId,[]))return signal({t:'decline',callId:r.callId,to:r.from});call.answered=true;$('#callTitle').textContent='Family call';signal({t:'join'})}
+function decline(){if(incoming)signal({t:'decline',callId:incoming.callId,to:incoming.from});clearRing()}
+function clearRing(){incoming=null;$('#ring').style.display='none'}
+function peer(id){
+ if(call.peers[id])return call.peers[id];
+ const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});pc.queue=[];
+ call.stream.getTracks().forEach(t=>pc.addTrack(t.kind==='video'&&call.screen?call.screen:t,call.stream));
+ pc.onicecandidate=e=>e.candidate&&signal({t:'ice',to:id,ice:e.candidate.toJSON()});
+ pc.ontrack=e=>tile(id,e.streams[0],user(id).name);
+ return call.peers[id]=pc;
+}
+function drop(id){call?.peers[id]?.close();if(call)delete call.peers[id];document.getElementById('v-'+id)?.remove()}
+function hangUp(){
+ if(!call)return;const c=call;
+ if(!c.answered&&c.to.length){db=load();c.to.forEach(x=>db.missed.unshift({from:me,to:x,ts:Date.now()}));localStorage.setItem(KEY,JSON.stringify(db));chan.postMessage({t:'sync'})}
+ signal({t:'leave'});Object.keys(c.peers).forEach(drop);c.stream.getTracks().forEach(t=>t.stop());c.screen?.stop();call=null;$('#videos').innerHTML='';$('#call').style.display='none';
+ document.querySelectorAll('#call button')[0].textContent='🎙️ Mic on';document.querySelectorAll('#call button')[1].textContent='📷 Camera on';
+}
+function toggle(kind,b){const t=call.stream.getTracks().find(t=>t.kind===kind);t.enabled=!t.enabled;b.textContent=(kind==='audio'?'🎙️ Mic ':'📷 Camera ')+(t.enabled?'on':'off')}
+const swap=track=>Object.values(call.peers).forEach(p=>p.getSenders().find(s=>s.track?.kind==='video')?.replaceTrack(track));
+async function shareScreen(){
+ if(call.screen)return stopShare();
+ try{const s=await navigator.mediaDevices.getDisplayMedia({video:true});call.screen=s.getVideoTracks()[0];swap(call.screen);tile(me,s,'Your screen');call.screen.onended=stopShare}catch{toast('Screen sharing was not started.')}
+}
+function stopShare(){if(!call?.screen)return;call.screen.stop();call.screen=null;swap(call.stream.getVideoTracks()[0]);tile(me,call.stream,'You');$('#v-'+me+' span').textContent='You'}
+
+let typingTimer;
+chan.onmessage=async({data:m})=>{
+ if(m.t==='sync'){
+  if(!me)return;const before=new Set(myNotes().map(n=>n.id));db=load();
+  myNotes().filter(n=>!before.has(n.id)).forEach(n=>{toast(n.text);if(window.Notification&&Notification.permission==='granted'&&document.hidden)new Notification('Family Connect',{body:n.text})});
+  if(signature()!==sig)render();return;
+ }
+ if(!me)return;
+ if(m.t==='typing'&&view==='chat'&&m.conv===conv&&m.from!==me){const e=$('#typing');e.textContent=user(m.from).name+' is typing…';clearTimeout(typingTimer);typingTimer=setTimeout(()=>e.innerHTML='&nbsp;',1500);return}
+ if(m.from===me)return;
+ if(m.t==='ring'&&m.to.includes(me)){if(call)return signal({t:'decline',callId:m.callId,to:m.from});incoming=m;
+  $('#ring').innerHTML=`<h3>📞 ${esc(user(m.from).name)} is calling</h3><div class="row"><button class="primary" onclick="accept()">Accept</button><button onclick="decline()">Decline</button></div>`;$('#ring').style.display='block';
+  if(window.Notification&&Notification.permission==='granted')new Notification(user(m.from).name+' is calling');return}
+ if(m.t==='leave'&&incoming?.callId===m.callId){clearRing();toast('Missed call from '+user(m.from).name);return}
+ if(!call||m.callId!==call.id||(m.to&&!Array.isArray(m.to)&&m.to!==me))return;
+ if(m.t==='join'){call.answered=true;$('#callTitle').textContent='Family call';const pc=peer(m.from);await pc.setLocalDescription(await pc.createOffer());signal({t:'sdp',to:m.from,sdp:pc.localDescription.toJSON()})}
+ else if(m.t==='sdp'){call.answered=true;const pc=peer(m.from);await pc.setRemoteDescription(m.sdp);for(const c of pc.queue.splice(0))await pc.addIceCandidate(c);
+  if(m.sdp.type==='offer'){await pc.setLocalDescription(await pc.createAnswer());signal({t:'sdp',to:m.from,sdp:pc.localDescription.toJSON()})}}
+ else if(m.t==='ice'){const pc=peer(m.from);if(pc.remoteDescription)await pc.addIceCandidate(m.ice);else pc.queue.push(m.ice)}
+ else if(m.t==='leave'){drop(m.from);if(!Object.keys(call.peers).length)hangUp()}
+ else if(m.t==='decline'){toast(user(m.from).name+' declined the call.')}
+};
+window.addEventListener('beforeunload',()=>{if(me){hangUp();localStorage.removeItem('fc-on-'+me);chan.postMessage({t:'sync'})}});
+setInterval(()=>{beat();if(me&&['home','chat'].includes(view)&&!recorder&&!['INPUT','AUDIO','VIDEO'].includes(document.activeElement?.tagName)&&![...document.querySelectorAll('audio,video')].some(x=>!x.paused&&!x.closest('#call'))){db=load();if(signature()!==sig)render()}},4000);
+(async()=>{document.documentElement.dataset.theme=localStorage.getItem('fc-theme')||'dark';await seed();db=load();me=sessionStorage.getItem('fc-me');if(me&&db.users.some(u=>u.id===me)){beat();chan.postMessage({t:'sync'});render()}else{me=null;authView(false)}})();
+</script>
+</body>
+</html>
