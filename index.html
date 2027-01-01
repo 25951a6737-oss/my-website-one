@@ -101,10 +101,31 @@ async function hash(pw,salt){const k=await crypto.subtle.importKey('raw',new Tex
 const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:100000},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 
 async function seed(){
- if(load())return;
+ const existing=load();
+ if(existing){
+  const r=existing.users?.find(u=>u.id==='ramesh');
+  if(r&&!existing.users.some(u=>u.id==='sai')){
+   const swapId=id=>id==='ramesh'?'sai':id;
+   r.id='sai';if(r.name==='Ramesh')r.name='Sai';
+   (existing.msgs||[]).forEach(m=>{
+    m.from=swapId(m.from);
+    if(m.conv?.startsWith('dm:'))m.conv='dm:'+m.conv.slice(3).split(':').map(swapId).sort().join(':');
+    if(m.readBy)m.readBy=m.readBy.map(swapId);
+    if(m.reactions&&'ramesh' in m.reactions){m.reactions.sai=m.reactions.ramesh;delete m.reactions.ramesh}
+   });
+   (existing.reels||[]).forEach(x=>{x.from=swapId(x.from);if(x.likes)x.likes=x.likes.map(swapId);(x.comments||[]).forEach(c=>c.from=swapId(c.from))});
+   (existing.gallery||[]).forEach(g=>g.from=swapId(g.from));
+   (existing.notes||[]).forEach(n=>{n.from=swapId(n.from);n.to=swapId(n.to);if(n.seen)n.seen=n.seen.map(swapId)});
+   (existing.missed||[]).forEach(c=>{c.from=swapId(c.from);c.to=swapId(c.to)});
+   (existing.log||[]).forEach(l=>{if(l.t)l.t=l.t.replace(/\bRamesh\b/g,'Sai')});
+   if(sessionStorage.getItem('fc-me')==='ramesh')sessionStorage.setItem('fc-me','sai');
+   localStorage.setItem(KEY,JSON.stringify(existing));
+  }
+  return;
+ }
  const soon=n=>{const d=new Date(Date.now()+n*864e5);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
  const users=[];
- for(const [id,name,role,status,days,ok] of [['ramesh','Ramesh','admin','At work',40,true],['sunita','Sunita','member','Cooking something nice',6,true],['arjun','Arjun','member','Exam week',18,true],['meera','Meera','member','Call me',75,true],['kiran','Kiran','member','New here',90,false]])
+ for(const [id,name,role,status,days,ok] of [['sai','Sai','admin','At work',40,true],['sunita','Sunita','member','Cooking something nice',6,true],['arjun','Arjun','member','Exam week',18,true],['meera','Meera','member','Call me',75,true],['kiran','Kiran','member','New here',90,false]])
   users.push({id,name,role,status,phone:'',dob:'2000'+soon(days).slice(4),approved:ok,canPost:true,salt:id,pass:await hash('family123',id),photo:null});
  localStorage.setItem(KEY,JSON.stringify({users,invite:'HOME-2027',msgs:[{id:uid(),conv:'family',from:'sunita',text:"Happy New Year's Eve, everyone! 🎉",ts:Date.now(),reactions:{},readBy:[]}],
   reels:[],gallery:[],events:[{id:uid(),title:"New Year's family dinner",date:soon(0)},{id:uid(),title:'Sankranti get-together',date:'2027-01-15'}],
@@ -131,7 +152,7 @@ function authView(register){
  <input name="login" placeholder="Username" autocomplete="username" required><input name="pw" type="password" placeholder="Password" minlength="8" required>
  <button class="primary" style="width:100%">${register?'Request to join':'Sign in'}</button></form>
  <button onclick="authView(${!register})">${register?'Back to sign in':'New member? Register'}</button>
- <p class="dim" style="margin-top:14px">Demo accounts: ramesh (admin), sunita, arjun, meera. Password: family123</p></div>`;
+ <p class="dim" style="margin-top:14px">Demo accounts: sai (admin), sunita, arjun, meera. Password: family123</p></div>`;
  $('#af').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const id=f.login.trim().toLowerCase();db=load();
   if(register){
    if(f.invite!==db.invite)return toast('That invite code is not valid.');
